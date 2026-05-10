@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Día de las Madres 💐</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600;700&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --rose:     #e8426b;
+      --rose-lt:  #f7a8c0;
+      --gold:     #d4a94c;
+      --gold-lt:  #f5dfa0;
+      --cream:    #fdf6ee;
+      --paper:    #fef9f2;
+      --ink:      #3b2a1a;
+      --shadow:   rgba(60,30,10,.25);
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 50% 0%, #7b1d45 0%, #3b0a22 55%, #1a0410 100%);
+      font-family: 'Lato', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ─── Floating petals in background ─────────────── */
+    .petal { position: fixed; pointer-events: none; opacity: .35; animation: drift linear infinite; }
+    @keyframes drift {
+      0%   { transform: translateY(-60px) rotate(0deg); opacity: .3; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ─── SCENE ──────────────────────────────────────── */
+    #scene { position: relative; width: 420px; height: 280px; perspective: 900px; }
+
+    /* ─── ENVELOPE ───────────────────────────────────── */
+    .envelope {
+      width: 420px; height: 280px;
+      position: relative;
+      cursor: pointer;
+      transition: transform .4s;
+    }
+    .envelope:hover { transform: scale(1.03) translateY(-4px); }
+
+    /* envelope body */
+    .env-body {
+      position: absolute; inset: 0;
+      background: linear-gradient(160deg, #f5dfa0 0%, #e8c97a 40%, #d4a94c 100%);
+      border-radius: 6px 6px 10px 10px;
+      box-shadow: 0 18px 55px var(--shadow), inset 0 1px 0 rgba(255,255,255,.4);
+      overflow: hidden;
+    }
+    .env-body::before { /* subtle texture lines */
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 22px, rgba(180,120,40,.08) 22px, rgba(180,120,40,.08) 23px);
+    }
+
+    /* left / right triangles (bottom chevron) */
+    .env-left, .env-right {
+      position: absolute; bottom: 0;
+      width: 0; height: 0;
+      border-style: solid;
+    }
+    .env-left  { left: 0;  border-width: 140px 0 0 210px; border-color: transparent transparent transparent #c9972e; }
+    .env-right { right: 0; border-width: 140px 210px 0 0; border-color: transparent #c9972e transparent transparent; }
+
+    /* bottom flap (V shape) */
+    .env-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 140px;
+      background: linear-gradient(175deg, #e2b84e 0%, #c9972e 100%);
+      clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+    }
+
+    /* top flap */
+    .env-flap {
+      position: absolute; top: 0; left: 0; right: 0; height: 160px;
+      background: linear-gradient(170deg, #f0d080 0%, #d4a94c 100%);
+      clip-path: polygon(0% 0%, 50% 100%, 100% 0%);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform .8s cubic-bezier(.4,0,.2,1);
+      z-index: 10;
+      box-shadow: 0 6px 20px rgba(0,0,0,.15);
+    }
+    .envelope.opening .env-flap {
+      transform: rotateX(-175deg);
+    }
+
+    /* wax seal */
+    .seal {
+      position: absolute; top: 108px; left: 50%; transform: translateX(-50%);
+      width: 52px; height: 52px; border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #e8426b, #9b1a3b);
+      box-shadow: 0 4px 14px rgba(155,26,59,.55), inset 0 2px 4px rgba(255,255,255,.25);
+      z-index: 11;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      transition: opacity .3s, transform .3s;
+    }
+    .envelope.opening .seal { opacity: 0; transform: translateX(-50%) scale(.7); }
+
+    /* open button */
+    #openBtn {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      padding: 13px 38px;
+      background: linear-gradient(135deg, var(--rose), #9b1a3b);
+      color: #fff;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.35rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(232,66,107,.5);
+      letter-spacing: .5px;
+      transition: transform .2s, box-shadow .2s;
+    }
+    #openBtn:hover { transform: translate(-50%, -52%) scale(1.07); box-shadow: 0 10px 32px rgba(232,66,107,.7); }
+    #openBtn:active { transform: translate(-50%, -50%) scale(.97); }
+
+    /* ─── CARD (hidden initially) ────────────────────── */
+    #card {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .6s;
+    }
+    #card.visible { opacity: 1; pointer-events: all; }
+
+    /* backdrop blur */
+    #card::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: rgba(20, 4, 16, .75);
+      backdrop-filter: blur(6px);
+    }
+
+    .card-inner {
+      position: relative;
+      width: min(680px, 95vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--paper);
+      border-radius: 4px;
+      padding: 56px 60px 48px;
+      box-shadow: 0 30px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(212,169,76,.25);
+      animation: riseIn .7s cubic-bezier(.2,1.3,.4,1) both;
+      /* envelope texture background */
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(180,120,40,.06) 27px, rgba(180,120,40,.06) 28px),
+        repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(180,120,40,.03) 27px, rgba(180,120,40,.03) 28px);
+    }
+    @keyframes riseIn {
+      from { transform: translateY(60px) scale(.92); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* envelope border decoration */
+    .card-inner::before {
+      content: '';
+      position: absolute; inset: 12px;
+      border: 1.5px solid rgba(212,169,76,.35);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    .card-inner::after {
+      content: '';
+      position: absolute; inset: 18px;
+      border: 1px dashed rgba(212,169,76,.2);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    /* corner roses */
+    .corner {
+      position: absolute; font-size: 1.5rem; opacity: .55;
+      line-height: 1;
+    }
+    .corner.tl { top: 24px; left: 26px; }
+    .corner.tr { top: 24px; right: 26px; }
+    .corner.bl { bottom: 24px; left: 26px; }
+    .corner.br { bottom: 24px; right: 26px; }
+
+    .card-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.4rem;
+      color: var(--rose);
+      text-align: center;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 8px rgba(232,66,107,.2);
+    }
+    .card-subtitle {
+      font-family: 'Playfair Display', serif;
+      font-size: .85rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 0 auto 28px;
+      color: var(--gold);
+      font-size: .9rem;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--gold-lt)); }
+    .divider::after { background: linear-gradient(to left, transparent, var(--gold-lt)); }
+
+    .salutation {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.6rem;
+      color: var(--rose);
+      margin-bottom: 18px;
+    }
+
+    .card-body {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      line-height: 1.85;
+      color: var(--ink);
+      white-space: pre-line;
+    }
+
+    .signature {
+      margin-top: 28px;
+      text-align: right;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.4rem;
+      color: var(--rose);
+    }
+
+    /* close btn */
+    #closeBtn {
+      position: absolute; top: 18px; right: 20px;
+      background: none; border: none; cursor: pointer;
+      font-size: 1.1rem; color: #b9876a;
+      font-family: 'Lato', sans-serif;
+      transition: color .2s, transform .2s;
+      padding: 4px 8px;
+    }
+    #closeBtn:hover { color: var(--rose); transform: scale(1.2); }
+
+    /* ─── CONFETTI ────────────────────────────────────── */
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 999;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(0) rotate(0deg) scaleX(1); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(110vh) rotate(var(--rot)) scaleX(var(--flip)); opacity: 0; }
+    }
+
+    /* serpentines */
+    .serpentine {
+      position: fixed;
+      top: -30px;
+      pointer-events: none;
+      z-index: 998;
+      animation: serFall linear forwards;
+      transform-origin: top center;
+    }
+    @keyframes serFall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(120vh) rotate(var(--sr)); opacity: 0; }
+    }
+
+    /* hearts floating up */
+    .heart-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 997;
+      font-size: 1.2rem;
+      animation: heartUp linear forwards;
+    }
+    @keyframes heartUp {
+      0%   { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-80vh) scale(1.6); opacity: 0; }
+    }
+
+    /* sparkle pulse on card */
+    @keyframes sparkle {
+      0%, 100% { text-shadow: 0 2px 8px rgba(232,66,107,.2); }
+      50%       { text-shadow: 0 2px 24px rgba(232,66,107,.7), 0 0 40px rgba(232,66,107,.3); }
+    }
+    .card-title { animation: sparkle 2.5s ease-in-out infinite; }
+
+    /* scrollbar */
+    .card-inner::-webkit-scrollbar { width: 5px; }
+    .card-inner::-webkit-scrollbar-thumb { background: var(--gold-lt); border-radius: 99px; }
+
+    /* ─── label on envelope ──────────────────────────── */
+    .env-label {
+      position: absolute; top: 28px; left: 50%;
+      transform: translateX(-50%);
+      text-align: center; pointer-events: none; z-index: 5;
+    }
+    .env-label .to {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.05rem;
+      color: #6b3d12;
+      opacity: .75;
+      letter-spacing: 1px;
+    }
+    .env-label .from {
+      font-family: 'Lato', sans-serif;
+      font-size: .72rem;
+      color: #9b6820;
+      opacity: .6;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* postage stamp */
+    .stamp {
+      position: absolute; top: 14px; right: 18px;
+      width: 48px; height: 58px;
+      background: linear-gradient(135deg, #fdf6ee, #f5dfa0);
+      border: 2px solid #c9972e;
+      box-shadow: inset 0 0 0 4px #fdf6ee, inset 0 0 0 5px #c9972e;
+      z-index: 12;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      border-radius: 2px;
+    }
+    .stamp::before {
+      content: '';
+      position: absolute; inset: -3px;
+      background: radial-gradient(circle at 0 50%, transparent 4px, #c9972e 4px, #c9972e 5px, transparent 5px) repeat-y -3px 0 / 6px 10px,
+                  radial-gradient(circle at 100% 50%, transparent 4px, #c9972e 4px, #c9972e 5px, transparent 5px) repeat-y right -3px top 0 / 6px 10px,
+                  radial-gradient(circle at 50% 0, transparent 4px, #c9972e 4px, #c9972e 5px, transparent 5px) repeat-x 0 -3px / 10px 6px,
+                  radial-gradient(circle at 50% 100%, transparent 4px, #c9972e 4px, #c9972e 5px, transparent 5px) repeat-x 0 bottom / 10px 6px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating petals -->
+<div id="petals"></div>
+
+<!-- ─── ENVELOPE SCENE ──────────────────────────── -->
+<div id="scene">
+  <div class="envelope" id="envelope">
+    <div class="env-body">
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+      <div class="env-bottom"></div>
+    </div>
+
+    <div class="env-label">
+      <div class="to">Para: Mamá 💌</div>
+      <div class="from">con todo mi amor</div>
+    </div>
+
+    <div class="stamp">🌸</div>
+    <div class="seal">❤️</div>
+    <div class="env-flap"></div>
+
+    <button id="openBtn">✉️ Abrir</button>
+  </div>
+</div>
+
+<!-- ─── CARD ───────────────────────────────────── -->
+<div id="card">
+  <div class="card-inner">
+    <button id="closeBtn" title="Cerrar">✕ cerrar</button>
+
+    <span class="corner tl">🌹</span>
+    <span class="corner tr">🌹</span>
+    <span class="corner bl">🌷</span>
+    <span class="corner br">🌷</span>
+
+    <div class="card-title">Feliz Día de la Madre</div>
+    <div class="card-subtitle">✦ con todo mi amor ✦</div>
+
+    <div class="divider">🌸</div>
+
+    <div class="salutation">Querida mamá:</div>
+
+    <div class="card-body">Hoy quiero intentar expresar cuánto te admiro. Admiro tu fortaleza, tu entrega y esa capacidad de seguir adelante, incluso cuando las cosas se ponen difíciles.
+
+Tu ejemplo me enseñó que el amor verdadero no se rinde, que se adapta y que crece con el tiempo. Gracias por mostrarme que se puede ser fuerte y sensible al mismo tiempo, y que ambas cosas son igual de valiosas.
+
+Hoy celebro todo lo que representas en mi vida. Gracias por ser guía, apoyo y ejemplo.</div>
+
+    <div class="signature">
+      Feliz Día de la Madre,<br>
+      te llevo siempre en el corazón. 💖
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── Floating petals ──────────────────────────────── */
+  const petalEmojis = ['🌸','🌺','🌼','🌷','✿'];
+  const petalContainer = document.getElementById('petals');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+    p.style.cssText = `
+      left:${Math.random()*100}vw;
+      font-size:${.8+Math.random()*1.2}rem;
+      animation-duration:${7+Math.random()*10}s;
+      animation-delay:${-Math.random()*12}s;
+    `;
+    petalContainer.appendChild(p);
+  }
+
+  /* ── Open button ──────────────────────────────────── */
+  document.getElementById('openBtn').addEventListener('click', openEnvelope);
+
+  function openEnvelope() {
+    const env = document.getElementById('envelope');
+    env.classList.add('opening');
+
+    setTimeout(() => {
+      showCard();
+    }, 900);
+  }
+
+  /* ── Show card ────────────────────────────────────── */
+  function showCard() {
+    const card = document.getElementById('card');
+    card.classList.add('visible');
+    launchCelebration();
+  }
+
+  /* ── Hide card ────────────────────────────────────── */
+  document.getElementById('closeBtn').addEventListener('click', () => {
+    const card = document.getElementById('card');
+    card.classList.remove('visible');
+    const env = document.getElementById('envelope');
+    env.classList.remove('opening');
+  });
+
+  /* ── Confetti & Serpentines ───────────────────────── */
+  const colors = ['#e8426b','#f7a8c0','#d4a94c','#f5dfa0','#8e44ad','#3498db','#2ecc71','#f39c12','#e74c3c','#ffffff'];
+
+  function launchCelebration() {
+    const total = 180;
+    for (let i = 0; i < total; i++) {
+      setTimeout(() => spawnConfetti(), i * 15);
+    }
+    for (let i = 0; i < 30; i++) {
+      setTimeout(() => spawnSerpentine(), i * 60);
+    }
+    for (let i = 0; i < 40; i++) {
+      setTimeout(() => spawnHeart(), i * 120);
+    }
+  }
+
+  function spawnConfetti() {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const size = 6 + Math.random() * 10;
+    const dur  = 2.5 + Math.random() * 3;
+    const rot  = (Math.random() * 720 - 360) + 'deg';
+    const flip = Math.random() > .5 ? 1 : -1;
+    el.style.cssText = `
+      left: ${Math.random()*100}vw;
+      width: ${size}px;
+      height: ${size * (Math.random()>.5 ? 1 : .4)}px;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius: ${Math.random()>.7 ? '50%' : '2px'};
+      animation-duration: ${dur}s;
+      --rot: ${rot};
+      --flip: ${flip};
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), dur * 1000 + 200);
+  }
+
+  function spawnSerpentine() {
+    const el = document.createElement('div');
+    el.className = 'serpentine';
+    const dur = 3 + Math.random() * 4;
+    const len = 60 + Math.random() * 120;
+    const rot = (Math.random() * 1080 - 540) + 'deg';
+    const color1 = colors[Math.floor(Math.random()*colors.length)];
+    const color2 = colors[Math.floor(Math.random()*colors.length)];
+    el.style.cssText = `
+      left: ${Math.random()*100}vw;
+      width: 4px;
+      height: ${len}px;
+      background: linear-gradient(to bottom, ${color1}, ${color2}, ${color1});
+      border-radius: 4px;
+      animation-duration: ${dur}s;
+      --sr: ${rot};
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), dur * 1000 + 200);
+  }
+
+  function spawnHeart() {
+    const el = document.createElement('div');
+    el.className = 'heart-float';
+    const dur = 2 + Math.random() * 2.5;
+    el.textContent = ['❤️','💖','💕','💗','💓'][Math.floor(Math.random()*5)];
+    el.style.cssText = `
+      left: ${10 + Math.random()*80}vw;
+      bottom: 10px;
+      font-size: ${0.9+Math.random()*1.1}rem;
+      animation-duration: ${dur}s;
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), dur * 1000 + 200);
+  }
+</script>
+</body>
+</html>
